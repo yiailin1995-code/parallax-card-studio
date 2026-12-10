@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>3D Parallax Card Studio — 多图层视差与陀螺仪展示</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fullscreen 3D WebGL Stage -->
+  <div id="stage">
+    <canvas id="gl-canvas"></canvas>
+  </div>
+
+  <!-- Transient Status Toast -->
+  <div id="status-pill" role="status" aria-live="polite"></div>
+
+  <!-- Top Floating Navigation -->
+  <div class="top-controls">
+    <div class="top-left-group">
+      <button id="btn-open-studio" class="icon-pill-btn" title="上传与管理自定义图层">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+        <span class="btn-label">图层工作室</span>
+        <span id="layer-count-badge" class="badge">4</span>
+      </button>
+      <select id="quick-scene-select" class="scene-select-pill" title="快速切换内置多层示例">
+        <option value="wukong">悟空 · 巨佛</option>
+        <option value="pikachu">皮卡丘 V · 雷电</option>
+        <option value="cranes">丹顶仙鹤 · 牡丹</option>
+        <option value="chongqing">重庆 · 洪崖洞夜景</option>
+        <option value="dog">草地奔跑小狗</option>
+        <option value="kitsune">霓虹灵狐 (内置)</option>
+        <option value="astral">星穹圣殿 (内置)</option>
+      </select>
+    </div>
+
+    <div class="top-center-group">
+      <div class="mode-segmented" role="tablist" aria-label="展示模式">
+        <button id="btn-mode-card" class="mode-seg-btn active" role="tab" aria-selected="true" title="实体 3D 卡牌：倾斜旋转、金属侧边、玻璃反光与翻面">3D 卡片</button>
+        <button id="btn-mode-cinema" class="mode-seg-btn" role="tab" aria-selected="false" title="窗景运镜：静止极简画框 + 2.5D 内部相机巡航与推拉景深">窗景运镜</button>
+      </div>
+      <button id="btn-living-motion" class="icon-pill-btn living-pill" title="开关活体微动（披风微风、云海漂移、佛光旋转、飘浮火星）">
+        <span class="living-dot"></span>
+        <span class="living-label">活体微动</span>
+      </button>
+    </div>
+
+    <div class="top-right-group">
+      <button id="btn-flip-top" class="circle-icon-btn" title="翻转卡背 (或双击卡牌 / 横向滑动)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 1l4 4-4 4"></path>
+          <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+          <path d="M7 23l-4-4 4-4"></path>
+          <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+        </svg>
+      </button>
+      <button id="btn-toggle-ui" class="circle-icon-btn" title="隐藏 / 显示控制面板">
+        <svg id="eye-icon-open" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <svg id="eye-icon-closed" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Control Dock -->
+  <div id="control-dock">
+    <div class="slider-row">
+      <span class="slider-label">Depth</span>
+      <div class="slider-wrap">
+        <div class="slider-track-bg"></div>
+        <div class="slider-zero-tick"></div>
+        <div id="depth-fill" class="slider-track-fill"></div>
+        <input id="slider-depth" class="studio-slider" type="range" min="-3" max="3" step="0.05" value="1.5" />
+        <span class="slider-zero-mark">0</span>
+      </div>
+      <span id="val-depth" class="slider-value">+1.50x</span>
+    </div>
+
+    <div class="slider-row" style="margin-bottom: 6px;">
+      <span class="slider-label">Contour glow</span>
+      <div class="slider-wrap">
+        <div class="slider-track-bg"></div>
+        <div id="glow-fill" class="slider-track-fill"></div>
+        <input id="slider-glow" class="studio-slider" type="range" min="0" max="1" step="0.01" value="0.35" />
+      </div>
+      <span id="val-glow" class="slider-value">0.35x</span>
+    </div>
+
+    <div id="dock-actions" class="dock-actions">
+      <button id="btn-cinema-play" class="dock-btn active cinema-only-btn" style="display:none;" title="暂停 / 继续自动电影运镜">
+        <span class="motion-dot"></span>
+        <span id="btn-cinema-play-text">自动运镜</span>
+      </button>
+      <button id="btn-motion" class="dock-btn">
+        <span class="motion-dot"></span>
+        <span id="btn-motion-text">Enable motion</span>
+      </button>
+      <button id="btn-recenter" class="dock-btn">Recenter</button>
+    </div>
+  </div>
+
+  <!-- Drawer Backdrop & Layer Studio Panel -->
+  <div id="drawer-backdrop"></div>
+  <aside id="studio-drawer" aria-label="图层工作室">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <h2>图层工作室 · Layer Studio</h2>
+        <p>上传透明 PNG 图层，自由调校景深与卡背</p>
+      </div>
+      <button id="btn-close-studio" class="drawer-close" aria-label="关闭">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-tab="layers">图层管理</button>
+      <button class="tab-btn" data-tab="card">卡牌外观</button>
+      <button class="tab-btn" data-tab="export">示例与导出</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- TAB 1: Layers -->
+      <div class="tab-pane active" id="pane-layers">
+        <div id="upload-dropzone" class="dropzone">
+          <div class="dropzone-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div class="dropzone-title">拖拽或点击批量上传图层图片</div>
+          <div class="dropzone-sub">
+            支持 PNG（透明背景）/ WebP / JPG / SVG<br/>
+            按文件名序号（如 01_bg.png, 02_fg.png）自动排序并分配景深
+          </div>
+          <input id="input-layers-replace" type="file" accept="image/*" multiple hidden />
+          <input id="input-layers-add" type="file" accept="image/*" multiple hidden />
+        </div>
+
+        <div class="upload-mode-bar">
+          <button id="btn-add-layers" class="small-btn accent">+ 追加图层</button>
+          <button id="btn-auto-depth" class="small-btn" title="按当前顺序自动均匀分配景深">自动分配景深</button>
+          <button id="btn-clear-layers" class="small-btn danger">清空</button>
+        </div>
+
+        <div id="layer-list" class="layer-list"></div>
+      </div>
+
+      <!-- TAB 2: Card Appearance -->
+      <div class="tab-pane" id="pane-card">
+        <div class="section-card">
+          <div class="section-title">窗景运镜与活体微动 · Cinema &amp; Living</div>
+          <div class="prop-row">
+            <label>运镜幅度</label>
+            <input id="input-cinema-pan" type="range" min="0.2" max="1.8" step="0.05" value="1.0" />
+            <span id="val-cinema-pan">1.00x</span>
+          </div>
+          <div class="prop-row">
+            <label>推拉景深</label>
+            <input id="input-cinema-dolly" type="range" min="0" max="1.8" step="0.05" value="1.0" />
+            <span id="val-cinema-dolly">1.00x</span>
+          </div>
+          <div class="prop-row">
+            <label>运镜速度</label>
+            <input id="input-cinema-speed" type="range" min="0.2" max="2.0" step="0.05" value="1.0" />
+            <span id="val-cinema-speed">1.00x</span>
+          </div>
+          <div class="prop-row">
+            <label>微动强度</label>
+            <input id="input-living-strength" type="range" min="0" max="1.8" step="0.05" value="1.0" />
+            <span id="val-living-strength">1.00x</span>
+          </div>
+          <div class="prop-toggles" style="margin-top:6px;">
+            <label class="toggle-chip checked" id="chip-ambient-embers">
+              <input id="input-ambient-embers" type="checkbox" checked /> 飘浮火星 / 尘埃粒子
+            </label>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">卡牌比例 · Aspect Ratio</div>
+          <div id="aspect-chips" class="chip-grid">
+            <button class="choice-chip active" data-aspect="auto">自动适配</button>
+            <button class="choice-chip" data-aspect="0.7143">2.5 : 3.5</button>
+            <button class="choice-chip" data-aspect="0.75">3 : 4</button>
+            <button class="choice-chip" data-aspect="1">1 : 1</button>
+            <button class="choice-chip" data-aspect="1.7778">16 : 9</button>
+            <button class="choice-chip" data-aspect="0.5625">9 : 16</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">轮廓光效风格 · Glow Style</div>
+          <div id="glow-style-chips" class="chip-grid" style="grid-template-columns: repeat(2, 1fr);">
+            <button class="choice-chip active" data-glow-style="0">镭射彩虹 Holo</button>
+            <button class="choice-chip" data-glow-style="1">冰蓝流光 Cyan</button>
+            <button class="choice-chip" data-glow-style="2">鎏金轮廓 Gold</button>
+            <button class="choice-chip" data-glow-style="3">纯白高光 Silver</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">侧边金属色 · Edge Rim</div>
+          <div id="edge-color-chips" class="chip-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <button class="choice-chip active" data-edge="0.76,0.79,0.84">钛银</button>
+            <button class="choice-chip" data-edge="0.92,0.78,0.44">鎏金</button>
+            <button class="choice-chip" data-edge="0.22,0.25,0.32">曜石</button>
+            <button class="choice-chip" data-edge="0.45,0.82,0.98">电蓝</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">几何细节 · Geometry</div>
+          <div class="prop-row">
+            <label>圆角半径</label>
+            <input id="input-radius" type="range" min="0" max="0.18" step="0.004" value="0.068" />
+            <span id="val-radius">6.8%</span>
+          </div>
+          <div class="prop-row" style="margin-bottom:0;">
+            <label>卡牌厚度</label>
+            <input id="input-thickness" type="range" min="0.012" max="0.09" step="0.004" value="0.036" />
+            <span id="val-thickness">3.6</span>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">卡背图案 · Card Back</div>
+          <div class="back-preview-row">
+            <div class="back-preview-thumb">
+              <img id="back-preview-img" alt="卡背预览" />
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:7px;">
+              <button id="btn-upload-back" class="small-btn accent" style="justify-content:center;">上传自定义卡背</button>
+              <button id="btn-reset-back" class="small-btn" style="justify-content:center;">恢复默认卡背</button>
+              <input id="input-card-back" type="file" accept="image/*" hidden />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Demos & Export -->
+      <div class="tab-pane" id="pane-export">
+        <div class="section-card">
+          <div class="section-title">内置多图层示例 · Built-in Presets</div>
+          <div class="demo-grid">
+            <button id="btn-demo-wukong" class="demo-card-btn active" data-preset="wukong">
+              <strong>悟空 · 巨佛（4 层）</strong>
+              <span>佛光轮云天 + 巨佛石像 + 云海山亭 + 红披风悟空</span>
+            </button>
+            <button id="btn-demo-pikachu" class="demo-card-btn" data-preset="pikachu">
+              <strong>皮卡丘 V · 雷电（4 层）</strong>
+              <span>青空草地 + 雷电环 + 皮卡丘 + 原版高清 V 卡框</span>
+            </button>
+            <button id="btn-demo-cranes" class="demo-card-btn" data-preset="cranes">
+              <strong>丹顶仙鹤 · 牡丹（4 层）</strong>
+              <span>朱红暗纹锦 + 青金祥云 + 双飞仙鹤 + 盛放牡丹</span>
+            </button>
+            <button id="btn-demo-chongqing" class="demo-card-btn" data-preset="chongqing">
+              <strong>重庆 · 洪崖洞夜景（4 层）</strong>
+              <span>来福士晚霞 + 千厮门大桥江船 + 洪崖洞 + 滨江路护栏</span>
+            </button>
+            <button id="btn-demo-dog" class="demo-card-btn" data-preset="dog">
+              <strong>草地奔跑小狗（4 层横图）</strong>
+              <span>蓝天远坡 + 中景草场 + 奔跑小狗 + 前景草叶</span>
+            </button>
+            <button id="btn-demo-kitsune" class="demo-card-btn" data-preset="kitsune">
+              <strong>霓虹灵狐</strong>
+              <span>5 层 TCG 收藏卡<br/>背景+鸟居+角色+特效+卡框</span>
+            </button>
+            <button id="btn-demo-astral" class="demo-card-btn" data-preset="astral" style="grid-column: 1 / -1;">
+              <strong>星穹圣殿</strong>
+              <span>4 层艺术海报 · 星云 + 山峦 + 星碑 + 画框</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">导出社媒视频 &amp; 网页动图 · Export Media</div>
+          <div class="prop-row">
+            <label>动画脚本</label>
+            <select id="export-media-style" class="prop-select">
+              <option value="cinema">窗景运镜循环（电影感 · 首尾无缝）</option>
+              <option value="card">3D 卡片摇摆循环（金属边 · 轮廓光）</option>
+              <option value="flip">3D 卡牌 360° 翻转展示</option>
+            </select>
+          </div>
+          <div class="prop-row">
+            <label>输出比例</label>
+            <select id="export-media-ratio" class="prop-select">
+              <option value="auto">自动贴合当前画框比例</option>
+              <option value="3:4">3:4 竖版图文（小红书推荐）</option>
+              <option value="9:16">9:16 竖屏全屏（抖音 / Reels / 实况）</option>
+              <option value="1:1">1:1 方形动图（公众号 / IG）</option>
+            </select>
+          </div>
+          <div class="prop-row">
+            <label>循环时长</label>
+            <select id="export-media-duration" class="prop-select">
+              <option value="3">3 秒（轻量 / 实况图）</option>
+              <option value="4" selected>4 秒（推荐 · 流畅循环）</option>
+              <option value="6">6 秒（慢速电影运镜）</option>
+            </select>
+          </div>
+          <div class="export-media-btns">
+            <button id="btn-export-video" class="full-btn primary">导出循环视频 (MP4/WebM)</button>
+            <button id="btn-export-gif" class="full-btn cool">导出网页动图 (.gif)</button>
+          </div>
+          <div id="export-progress-wrap" class="export-progress-wrap" style="display:none;">
+            <div class="export-progress-head">
+              <span id="export-progress-text">正在准备导出...</span>
+              <button id="btn-export-cancel" class="mini-cancel-btn">取消</button>
+            </div>
+            <div class="export-progress-bar">
+              <div id="export-progress-fill" class="export-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">工程保存与分享 · Project & Export</div>
+          <div class="action-stack">
+            <button id="btn-export-html" class="full-btn primary">导出独立展示网页 (.html)</button>
+            <button id="btn-export-json" class="full-btn">保存图层配置包 (.json)</button>
+            <button id="btn-import-json" class="full-btn">导入图层配置包 (.json)</button>
+            <input id="input-import-json" type="file" accept=".json,application/json" hidden />
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">使用小贴士 · Tips</div>
+          <p class="help-note">
+            • <strong>拆层建议：</strong>各图层保持相同画布尺寸，前景/角色导出为透明 PNG，最底层背景开启「背景边缘补全」即可在大幅倾斜时不露黑边。<br/>
+            • <strong>交互操作：</strong>按住拖拽可 3D 倾斜；用力横滑或双击卡牌可翻转查看背面。<br/>
+            • <strong>手机陀螺仪：</strong>iOS / Android 浏览器需在 <strong>HTTPS</strong> 网址（或本机 localhost）下点击 <strong>Enable motion</strong> 授权陀螺仪；电脑端点击后将自动启用鼠标跟随模拟。
+          </p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="engine.js"></script>
+  <script src="exporter.js"></script>
+  <script src="demo-assets.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

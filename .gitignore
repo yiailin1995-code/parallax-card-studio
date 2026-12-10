@@ -1,0 +1,19 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Local personal / third-party artwork layer packs (excluded from public repo for copyright safety)
+# Locally these folders still work automatically; public deployments showcase the included Cranes preset + procedural demos.
+pikachu-layers/
+wukong-layers/
+chongqing-layers/
+dog-layers/
+monk-layers/
+wukong-3d-showcase.html
+
+# Skip redundant local preview/JSON bundles inside cranes-layers to keep repo lightweight
+cranes-layers/cranes-parallax-project.json
+cranes-layers/preview_composite.png
