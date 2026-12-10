@@ -1,3 +1,11 @@
+
+
+Uploading pikachu-flip-4s (1).mp4…
+
+
+
+
+
 # 3D Parallax Card Studio
 
 > Zero-dependency WebGL multi-layer 3D parallax card & 2.5D cinema reel studio — upload transparent PNG layers, tilt with mouse or mobile gyroscope, add shader living motion, and export seamless-loop MP4/WebM videos, animated GIFs, or standalone interactive HTML pages.
