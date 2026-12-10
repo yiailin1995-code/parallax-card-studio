@@ -4,6 +4,32 @@
 >
 > 零依赖纯原生 WebGL 多图层 3D 视差卡牌 & 2.5D 窗景运镜工作室 —— 上传多层透明 PNG，自由调节景深、轮廓光与活体微动，一键导出无缝循环社媒视频（MP4/WebM）、网页动图（GIF）或独立交互网页（HTML）。
 
+**🌐 在线体验 / Live Demo:** https://yiailin1995-code.github.io/-parallax-card-studio/
+
+---
+
+## 🎬 Showcase / 效果展示
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="assets/cranes-cinema.gif" alt="丹顶仙鹤 · 牡丹 窗景运镜" width="240" /><br/>
+      <b>丹顶仙鹤 · 牡丹</b><br/>
+      <sub>窗景运镜 + 活体微动（内置示例）</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="assets/wukong-cinema.gif" alt="悟空 · 巨佛 窗景运镜" width="240" /><br/>
+      <b>悟空 · 巨佛</b><br/>
+      <sub>窗景运镜 + 披风微风 + 佛光旋转</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="assets/pikachu-flip.gif" alt="皮卡丘 V 3D 卡牌翻转" width="240" /><br/>
+      <b>皮卡丘 V · 3D 翻转</b><br/>
+      <sub>3D 实体卡牌 + 金属侧边 + 360° 翻转</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## ✨ Features / 核心功能
