@@ -5,11 +5,11 @@
 **Turn Nano Banana 3 separated layers into interactive 3D Holo Cards & Cinema Parallax Videos in seconds.**  
 **把 Nano Banana 3 拆出的透明图层，10 秒变成裸眼 3D 镭射卡牌 & 电影感窗景运镜！**
 
-[![Live Demo](https://img.shields.io/badge/🚀_在线直接体验_Live_Demo-点击免费玩-ff4d6d?style=for-the-badge)](https://yiailin1995-code.github.io/-parallax-card-studio/)
+[![Live Demo](https://img.shields.io/badge/🚀_在线直接体验_Live_Demo-点击免费玩-ff4d6d?style=for-the-badge)](https://yiailin1995-code.github.io/parallax-card-studio/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](./LICENSE)
 [![Pure WebGL](https://img.shields.io/badge/Pure_Frontend-WebGL_零依赖-10b981?style=for-the-badge)](#-本地运行--local-development)
 
-### 👉 [点这里直接在线体验（免费 · 免安装 · 手机电脑都能玩）](https://yiailin1995-code.github.io/-parallax-card-studio/)
+### 👉 [点这里直接在线体验（免费 · 免安装 · 手机电脑都能玩）](https://yiailin1995-code.github.io/parallax-card-studio/)
 
 <table>
   <tr>
@@ -76,7 +76,7 @@
 ## 🚀 3 步上手：Nano Banana 3 × 3D 视差卡工作流
 
 1. **拆出透明图层**：使用 **Nano Banana 3**（或其他支持图层分解的 AI/PS 工具）将原图拆分为 3~6 张相同画布尺寸的透明底 `PNG`（建议按从远到近命名：`01_bg.png`、`02_mid.png`、`03_hero.png`、`04_fg.png`）。
-2. **拖入图层工作室**：打开 [在线网站](https://yiailin1995-code.github.io/-parallax-card-studio/) → 点击左上角 **「图层工作室」** → 批量拖入图层 → 点击 **「自动分配景深」**（最底层背景建议开启边缘补全防黑边）。
+2. **拖入图层工作室**：打开 [在线网站](https://yiailin1995-code.github.io/parallax-card-studio/) → 点击左上角 **「图层工作室」** → 批量拖入图层 → 点击 **「自动分配景深」**（最底层背景建议开启边缘补全防黑边）。
 3. **调光效 & 一键导出**：在「卡牌外观」中挑选金属边与轮廓光，在「示例与导出」中选择 **3:4 竖版**，一键导出无缝循环视频或 GIF 发小红书！
 
 > 📱 **手机陀螺仪小贴士**：iOS / Android 需通过 HTTPS 网址（直接打开上方在线链接即可）点击底部 `Enable motion` 并允许传感器权限，即可晃动手机体验裸眼 3D。
@@ -88,8 +88,8 @@
 纯静态原生 HTML / CSS / JavaScript + WebGL 实现，**无需安装 Node.js 或任何构建工具**：
 
 ```bash
-git clone https://github.com/yiailin1995-code/-parallax-card-studio.git
-cd -parallax-card-studio
+git clone https://github.com/yiailin1995-code/parallax-card-studio.git
+cd parallax-card-studio
 
 # 使用任意本地静态服务器启动（例如 Python）
 python3 -m http.server 8080
@@ -102,7 +102,7 @@ python3 -m http.server 8080
 ## 🤝 交流与支持 / Support
 
 - 如果这个工具帮到了你，或者你用它做出了很酷的 3D 卡片，欢迎点一个免费的 **⭐ Star** 支持一下！
-- 欢迎提 [Issue](https://github.com/yiailin1995-code/-parallax-card-studio/issues) 反馈 Bug、许愿新特效，或提交 PR 一起完善它。
+- 欢迎提 [Issue](https://github.com/yiailin1995-code/parallax-card-studio/issues) 反馈 Bug、许愿新特效，或提交 PR 一起完善它。
 
 ## 📄 License & Disclaimer
 
