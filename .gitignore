@@ -14,6 +14,8 @@ dog-layers/
 monk-layers/
 wukong-3d-showcase.html
 
-# Skip redundant local preview/JSON bundles inside cranes-layers to keep repo lightweight
+# Skip redundant local preview/JSON bundles inside public preset folders to keep repo lightweight
 cranes-layers/cranes-parallax-project.json
 cranes-layers/preview_composite.png
+xiaoba-layers/xiaoba-parallax-project.json
+xiaoba-layers/preview_composite.png

@@ -68,6 +68,7 @@
   const btnResetBack = document.getElementById('btn-reset-back');
   const inputCardBack = document.getElementById('input-card-back');
 
+  const btnDemoXiaoba = document.getElementById('btn-demo-xiaoba');
   const btnDemoWukong = document.getElementById('btn-demo-wukong');
   const btnDemoPikachu = document.getElementById('btn-demo-pikachu');
   const btnDemoCranes = document.getElementById('btn-demo-cranes');
@@ -1012,6 +1013,34 @@
 
   // ---- Built-in Multi-Layer Preset Instances (HD Split Artworks + Procedural Demos) ----
   const HD_PRESETS = {
+    xiaoba: {
+      title: '奔跑的小八 · 阳光走廊（4 层纵深）',
+      cornerRadius: 0.052,
+      glowStyle: 3,
+      edgeColor: [0.88, 0.84, 0.76],
+      depthMultiplier: 1.60,
+      savedCardGlow: 0.24,
+      layers: [
+        { url: 'xiaoba-layers/01_bg_sky_mountain.png', name: '01_bg_蓝天远山与建筑', depth: -1.00, clipToFrame: true, glowEnabled: false, autoFill: true, motionType: 'drift' },
+        { url: 'xiaoba-layers/02_mid_corridor_railing.png', name: '02_mid_栏杆藤灯与光影走廊', depth: -0.25, clipToFrame: true, glowEnabled: false, autoFill: true, motionType: 'none' },
+        { url: 'xiaoba-layers/03_hero_xiaoba.png', name: '03_hero_奔跑的小八', depth: 0.25, clipToFrame: true, glowEnabled: true, autoFill: false, motionType: 'breathe' },
+        { url: 'xiaoba-layers/04_fg_wall_eave.png', name: '04_fg_近景镂空砖墙与檐口', depth: 0.65, clipToFrame: true, glowEnabled: false, autoFill: false, motionType: 'none' }
+      ]
+    },
+    cranes: {
+      title: '丹顶仙鹤 · 牡丹祥云（4 层织锦）',
+      cornerRadius: 0.046,
+      glowStyle: 2,
+      edgeColor: [0.92, 0.78, 0.44],
+      depthMultiplier: 1.60,
+      savedCardGlow: 0.36,
+      layers: [
+        { url: 'cranes-layers/01_bg_crimson_silk.png', name: '01_背景_朱红祥云暗锦', depth: -1.00, clipToFrame: true, glowEnabled: false, autoFill: true, motionType: 'drift' },
+        { url: 'cranes-layers/02_mid_auspicious_clouds.png', name: '02_中景_青金祥云', depth: -0.35, clipToFrame: true, glowEnabled: true, autoFill: false, motionType: 'drift' },
+        { url: 'cranes-layers/03_mid_flying_cranes.png', name: '03_中前景_双飞丹顶鹤', depth: 0.22, clipToFrame: true, glowEnabled: true, autoFill: false, motionType: 'breathe' },
+        { url: 'cranes-layers/04_fg_peonies.png', name: '04_前景_盛放红金牡丹', depth: 0.64, clipToFrame: true, glowEnabled: true, autoFill: false, motionType: 'wind' }
+      ]
+    },
     wukong: {
       title: '悟空 · 巨佛（4 层视差）',
       cornerRadius: 0.055,
@@ -1038,20 +1067,6 @@
         { url: 'pikachu-layers/02_mid_lightning_ring.png', name: '02_中景_雷电光环', depth: -0.28, clipToFrame: true, glowEnabled: true, autoFill: false, motionType: 'breathe' },
         { url: 'pikachu-layers/03_fg_pikachu.png', name: '03_前景_皮卡丘主体', depth: 0.34, clipToFrame: true, glowEnabled: true, autoFill: false, motionType: 'breathe' },
         { url: 'pikachu-layers/04_top_card_frame_ui.png', name: '04_顶层_V卡框与技能字', depth: 0.62, clipToFrame: true, glowEnabled: true, autoFill: false, motionType: 'none' }
-      ]
-    },
-    cranes: {
-      title: '丹顶仙鹤 · 牡丹祥云（4 层织锦）',
-      cornerRadius: 0.046,
-      glowStyle: 2,
-      edgeColor: [0.92, 0.78, 0.44],
-      depthMultiplier: 1.60,
-      savedCardGlow: 0.36,
-      layers: [
-        { url: 'cranes-layers/01_bg_crimson_silk.png', name: '01_背景_朱红祥云暗锦', depth: -1.00, clipToFrame: true, glowEnabled: false, autoFill: true, motionType: 'drift' },
-        { url: 'cranes-layers/02_mid_auspicious_clouds.png', name: '02_中景_青金祥云', depth: -0.35, clipToFrame: true, glowEnabled: true, autoFill: false, motionType: 'drift' },
-        { url: 'cranes-layers/03_mid_flying_cranes.png', name: '03_中前景_双飞丹顶鹤', depth: 0.22, clipToFrame: true, glowEnabled: true, autoFill: false, motionType: 'breathe' },
-        { url: 'cranes-layers/04_fg_peonies.png', name: '04_前景_盛放红金牡丹', depth: 0.64, clipToFrame: true, glowEnabled: true, autoFill: false, motionType: 'wind' }
       ]
     },
     chongqing: {
@@ -1160,6 +1175,7 @@
     return false;
   }
 
+  if (btnDemoXiaoba) btnDemoXiaoba.addEventListener('click', () => selectPresetScene('xiaoba', false));
   if (btnDemoWukong) btnDemoWukong.addEventListener('click', () => selectPresetScene('wukong', false));
   if (btnDemoPikachu) btnDemoPikachu.addEventListener('click', () => selectPresetScene('pikachu', false));
   if (btnDemoCranes) btnDemoCranes.addEventListener('click', () => selectPresetScene('cranes', false));
