@@ -5,17 +5,11 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Local personal / third-party artwork layer packs (excluded from public repo for copyright safety)
-# Locally these folders still work automatically; public deployments showcase the included Cranes preset + procedural demos.
-pikachu-layers/
-wukong-layers/
-chongqing-layers/
+# Local-only folders & redundant local preview/JSON bundles (keeps public repo lightweight)
 dog-layers/
 monk-layers/
 wukong-3d-showcase.html
 
-# Skip redundant local preview/JSON bundles inside public preset folders to keep repo lightweight
-cranes-layers/cranes-parallax-project.json
-cranes-layers/preview_composite.png
-xiaoba-layers/xiaoba-parallax-project.json
-xiaoba-layers/preview_composite.png
+# Skip redundant local preview/JSON bundles inside public preset folders
+*-layers/*-parallax-project.json
+*-layers/preview_composite.png
