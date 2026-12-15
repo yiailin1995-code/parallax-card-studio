@@ -307,6 +307,7 @@
             <label>输出比例</label>
             <select id="export-media-ratio" class="prop-select">
               <option value="auto">自动贴合当前画框比例</option>
+              <option value="2:3">2:3 竖屏（Pinterest 黄金比例 1000×1500）</option>
               <option value="3:4">3:4 竖版图文（小红书推荐）</option>
               <option value="9:16">9:16 竖屏全屏（抖音 / Reels / 实况）</option>
               <option value="1:1">1:1 方形动图（公众号 / IG）</option>
@@ -319,6 +320,11 @@
               <option value="4" selected>4 秒（推荐 · 流畅循环）</option>
               <option value="6">6 秒（慢速电影运镜）</option>
             </select>
+          </div>
+          <div class="prop-toggles" style="margin: 2px 0 8px;">
+            <label class="toggle-chip" id="chip-export-fullbleed" title="仅在窗景运镜模式下生效：铺满整个画幅、去除四周黑边与圆角暗边，最适合 Pinterest Video Pin">
+              <input id="export-media-fullbleed" type="checkbox" /> 满铺无黑边（Pinterest 窗景推荐）
+            </label>
           </div>
           <div class="export-media-btns">
             <button id="btn-export-video" class="full-btn primary">导出循环视频 (MP4/WebM)</button>

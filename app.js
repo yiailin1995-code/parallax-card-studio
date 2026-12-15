@@ -81,6 +81,8 @@
   const exportMediaStyle = document.getElementById('export-media-style');
   const exportMediaRatio = document.getElementById('export-media-ratio');
   const exportMediaDuration = document.getElementById('export-media-duration');
+  const exportMediaFullBleed = document.getElementById('export-media-fullbleed');
+  const chipExportFullBleed = document.getElementById('chip-export-fullbleed');
   const btnExportVideo = document.getElementById('btn-export-video');
   const btnExportGif = document.getElementById('btn-export-gif');
   const exportProgressWrap = document.getElementById('export-progress-wrap');
@@ -1213,6 +1215,7 @@
     const style = exportMediaStyle ? exportMediaStyle.value : state.viewMode;
     const ratio = exportMediaRatio ? exportMediaRatio.value : 'auto';
     const durationSec = exportMediaDuration ? parseFloat(exportMediaDuration.value) : 4;
+    const fullBleed = Boolean(exportMediaFullBleed && exportMediaFullBleed.checked);
     const sceneKey = (quickSceneSelect && quickSceneSelect.value) || 'parallax';
 
     try {
@@ -1224,6 +1227,7 @@
         style,
         ratio,
         durationSec,
+        fullBleed,
         savedCardGlow: state.savedCardGlow,
         filenamePrefix: sceneKey,
         onProgress: (frac, msg) => {
@@ -1253,6 +1257,30 @@
       }, 900);
     }
   }
+
+  function syncExportFullBleedUI() {
+    if (!exportMediaFullBleed || !chipExportFullBleed) return;
+    const isCinema = !exportMediaStyle || exportMediaStyle.value === 'cinema';
+    chipExportFullBleed.classList.toggle('checked', exportMediaFullBleed.checked && isCinema);
+    chipExportFullBleed.style.opacity = isCinema ? '1' : '0.45';
+  }
+  if (exportMediaFullBleed) {
+    exportMediaFullBleed.addEventListener('change', syncExportFullBleedUI);
+  }
+  if (exportMediaStyle) {
+    exportMediaStyle.addEventListener('change', syncExportFullBleedUI);
+  }
+  if (exportMediaRatio) {
+    exportMediaRatio.addEventListener('change', () => {
+      if (exportMediaRatio.value === '2:3' && exportMediaFullBleed) {
+        exportMediaFullBleed.checked = true;
+        if (exportMediaStyle) exportMediaStyle.value = 'cinema';
+        syncExportFullBleedUI();
+        showToast('已切换 Pinterest 2:3（1000×1500）满铺无黑边模式', 2600);
+      }
+    });
+  }
+  syncExportFullBleedUI();
 
   if (btnExportVideo) btnExportVideo.addEventListener('click', () => runMediaExport('video'));
   if (btnExportGif) btnExportGif.addEventListener('click', () => runMediaExport('gif'));

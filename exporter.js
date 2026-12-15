@@ -12,6 +12,12 @@
   function computeExportDimensions(ratioMode, cardAspect, isGif) {
     // Keep even dimensions (required by H.264/VP9 codecs)
     const even = (n) => Math.max(64, Math.round(n / 2) * 2);
+
+    // Exact Pinterest 2:3 golden ratio (1000x1500 for crisp Video Pin, 360x540 for GIF)
+    if (ratioMode === '2:3') {
+      return isGif ? { width: 360, height: 540 } : { width: 1000, height: 1500 };
+    }
+
     const maxLong = isGif ? 480 : 1080;
     const minShort = isGif ? 320 : 720;
 
@@ -74,6 +80,7 @@
       style = 'cinema',
       ratio = 'auto',
       durationSec = 4,
+      fullBleed = false,
       savedCardGlow = 0.35,
       filenamePrefix = 'parallax-reel',
       onProgress = () => {},
@@ -108,7 +115,7 @@
     outCanvas.height = height;
     const ctx = outCanvas.getContext('2d', { alpha: false });
 
-    engine.beginExportSession({ width, height, style, savedCardGlow });
+    engine.beginExportSession({ width, height, style, savedCardGlow, fullBleed });
 
     const chunks = [];
     const stream = outCanvas.captureStream(60);
@@ -165,8 +172,9 @@
       recorder.stop();
       await stoppedPromise;
 
+      const ratioTag = ratio === '2:3' ? '-pinterest-2x3' : '';
       const blob = new Blob(chunks, { type: picked.mime });
-      const fname = `${filenamePrefix}-${style}-${durationSec}s.${picked.ext}`;
+      const fname = `${filenamePrefix}-${style}${ratioTag}-${durationSec}s.${picked.ext}`;
       downloadBlob(blob, fname);
       onProgress(1.0, `已导出 ${fname}`);
       return { filename: fname, ext: picked.ext, size: blob.size, width, height };
@@ -396,6 +404,7 @@
       ratio = 'auto',
       durationSec = 4,
       fps = 20,
+      fullBleed = false,
       savedCardGlow = 0.35,
       filenamePrefix = 'parallax-reel',
       onProgress = () => {},
@@ -411,7 +420,7 @@
     outCanvas.height = height;
     const ctx = outCanvas.getContext('2d', { willReadFrequently: true, alpha: false });
 
-    engine.beginExportSession({ width, height, style, savedCardGlow });
+    engine.beginExportSession({ width, height, style, savedCardGlow, fullBleed });
 
     try {
       const yieldUI = () => new Promise((r) => setTimeout(r, 0));
@@ -476,9 +485,10 @@
       onProgress(0.95, '正在封装 GIF 动图...');
       await yieldUI();
 
+      const ratioTag = ratio === '2:3' ? '-pinterest-2x3' : '';
       const gifBytes = createGifBytes(width, height, palette, indexedFrames, delayCs);
       const blob = new Blob([gifBytes], { type: 'image/gif' });
-      const fname = `${filenamePrefix}-${style}-${durationSec}s.gif`;
+      const fname = `${filenamePrefix}-${style}${ratioTag}-${durationSec}s.gif`;
       downloadBlob(blob, fname);
       onProgress(1.0, `已导出 ${fname}`);
       return { filename: fname, ext: 'gif', size: blob.size, width, height, frames: totalFrames };

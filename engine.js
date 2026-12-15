@@ -920,7 +920,8 @@
       this._rafId = requestAnimationFrame(tick);
     }
 
-    beginExportSession({ width, height, style = 'cinema', savedCardGlow = 0.35 }) {
+    beginExportSession({ width, height, style = 'cinema', savedCardGlow = 0.35, fullBleed = false }) {
+      const useFullBleed = Boolean(fullBleed) && style === 'cinema';
       this._savedExportState = {
         canvasW: this.canvas.width,
         canvasH: this.canvas.height,
@@ -935,25 +936,38 @@
         stageOffsetY: this.stageOffsetY,
         stageZoom: this.stageZoom,
         contourGlow: this.config.contourGlow,
-        viewMode: this.config.viewMode
+        viewMode: this.config.viewMode,
+        cornerRadius: this.config.cornerRadius
       };
       this._exporting = true;
       this._exportStyle = style;
       this._exportSavedGlow = savedCardGlow;
+      this._exportFullBleed = useFullBleed;
+
+      if (useFullBleed && this.config.cornerRadius > 0.0001) {
+        this.config.cornerRadius = 0.0;
+        this.rebuildGeometry();
+      }
 
       this.canvas.width = width;
       this.canvas.height = height;
       this.gl.viewport(0, 0, width, height);
 
-      // Compute tight, balanced centered framing for the export resolution
+      // Compute balanced framing (or 100% cover full-bleed for Pinterest / borderless cinema export)
       const exportAspect = width / Math.max(height, 1);
       const fovRad = 32 * Math.PI / 180;
       const halfVisH = Math.tan(fovRad / 2) * this.camZ;
       const halfVisW = halfVisH * exportAspect;
-      const marginFrac = style === 'cinema' ? 0.90 : 0.80;
-      const scaleH = (halfVisH * 2 * marginFrac) / this.cardH;
-      const scaleW = (halfVisW * 2 * marginFrac) / this.cardW;
-      this.stageZoom = Math.min(scaleH, scaleW);
+      if (useFullBleed) {
+        const scaleH = (halfVisH * 2) / this.cardH;
+        const scaleW = (halfVisW * 2) / this.cardW;
+        this.stageZoom = Math.max(scaleH, scaleW) * 1.006;
+      } else {
+        const marginFrac = style === 'cinema' ? 0.90 : 0.80;
+        const scaleH = (halfVisH * 2 * marginFrac) / this.cardH;
+        const scaleW = (halfVisW * 2 * marginFrac) / this.cardW;
+        this.stageZoom = Math.min(scaleH, scaleW);
+      }
       this.stageOffsetY = 0;
     }
 
@@ -1001,8 +1015,10 @@
     endExportSession() {
       if (!this._exporting) return;
       const s = this._savedExportState;
+      const hadFullBleed = this._exportFullBleed;
       this._exporting = false;
       this._exportCamera = null;
+      this._exportFullBleed = false;
       if (s) {
         this.rotX = s.rotX;
         this.rotY = s.rotY;
@@ -1016,6 +1032,10 @@
         this.stageZoom = s.stageZoom;
         this.config.contourGlow = s.contourGlow;
         this.config.viewMode = s.viewMode;
+        if (hadFullBleed && Math.abs(this.config.cornerRadius - s.cornerRadius) > 0.0001) {
+          this.config.cornerRadius = s.cornerRadius;
+          this.rebuildGeometry();
+        }
       }
       this.resize();
     }
@@ -1357,21 +1377,23 @@
         }
 
         // ---- Pass 4: Top Glass Specular Coat (Card) / Sleek Minimalist Frame (Cinema) ----
-        gl.enable(gl.STENCIL_TEST);
-        gl.stencilFunc(gl.EQUAL, 1, 0xFF);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        {
-          const prog = this.programs.coat;
-          gl.useProgram(prog);
-          const coatMVP = Mat4.multiply(cardMVP, Mat4.translate(0, 0, 0.002));
-          gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uMVP'), false, coatMVP);
-          gl.uniform1f(gl.getUniformLocation(prog, 'uMode'), 1.0);
-          gl.uniform2f(gl.getUniformLocation(prog, 'uTilt'), tiltX, tiltY);
-          gl.uniform1f(gl.getUniformLocation(prog, 'uContourGlow'), this.config.contourGlow);
-          gl.uniform1i(gl.getUniformLocation(prog, 'uGlowStyle'), this.config.glowStyle);
-          gl.uniform1f(gl.getUniformLocation(prog, 'uCinemaBlend'), cb);
-          this._bindPosUv(prog, this.cardGeom.frontBuf);
-          gl.drawArrays(gl.TRIANGLES, 0, this.cardGeom.frontCount);
+        if (!this._exportFullBleed) {
+          gl.enable(gl.STENCIL_TEST);
+          gl.stencilFunc(gl.EQUAL, 1, 0xFF);
+          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          {
+            const prog = this.programs.coat;
+            gl.useProgram(prog);
+            const coatMVP = Mat4.multiply(cardMVP, Mat4.translate(0, 0, 0.002));
+            gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uMVP'), false, coatMVP);
+            gl.uniform1f(gl.getUniformLocation(prog, 'uMode'), 1.0);
+            gl.uniform2f(gl.getUniformLocation(prog, 'uTilt'), tiltX, tiltY);
+            gl.uniform1f(gl.getUniformLocation(prog, 'uContourGlow'), this.config.contourGlow);
+            gl.uniform1i(gl.getUniformLocation(prog, 'uGlowStyle'), this.config.glowStyle);
+            gl.uniform1f(gl.getUniformLocation(prog, 'uCinemaBlend'), cb);
+            this._bindPosUv(prog, this.cardGeom.frontBuf);
+            gl.drawArrays(gl.TRIANGLES, 0, this.cardGeom.frontCount);
+          }
         }
 
         gl.disable(gl.STENCIL_TEST);
